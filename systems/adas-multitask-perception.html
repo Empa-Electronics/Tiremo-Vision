@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ADAS Multi-Task Perception · Tiremo Vision</title>
+<meta name="description" content="One network runs five perception tasks at 30 FPS on about 9 W.">
+<script>document.documentElement.classList.add("js")</script>
+<link rel="icon" href="../assets/logo-tiremo-vision-light.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body class="page-sub" data-tint="f">
+<a class="skip" href="#overview">Skip to content</a>
+<header class="gnav">
+  <div class="wide">
+    <a class="brand" href="../index.html" aria-label="Tiremo Vision home">
+      <img class="empa" src="../assets/logo-empa.svg" alt="Empa Electronics">
+      <span class="bar" aria-hidden="true"></span>
+      <span class="tv-wrap"><img class="tv" src="../assets/logo-tiremo-vision-light.svg" alt="Tiremo Vision"></span>
+    </a>
+    <nav aria-label="Site">
+      <a href="../index.html#systems" aria-current="page">Systems</a>
+      <a href="../capabilities.html">Capabilities</a>
+      <a href="../index.html#platforms">Platforms</a>
+      <a href="../index.html#process">How we work</a>
+    </nav>
+    <a class="pill sm" href="../index.html#contact">Contact us</a>
+  </div>
+</header>
+<div class="lnav">
+  <div class="wide">
+    <a class="lt" href="#top">ADAS Multi-Task Perception</a>
+    <nav aria-label="On this page">
+      <a href="#overview">Overview</a>
+      <a href="#how">How it works</a>
+      <a href="#performance">Performance</a>
+      <a href="#development">Development</a>
+      <a href="#specs">Specs</a>
+    </nav>
+    <a class="pill sm ghost" href="../index.html#contact">Talk to us</a>
+  </div>
+</div>
+
+<main id="top">
+  <!-- HERO -->
+  <div class="sys-hero" data-tint="f">
+    <div class="wrap">
+      <a class="crumb rv" href="../index.html#systems">‹ All systems</a>
+      <p class="eyebrow rv">Kria KV260</p>
+      <h1 class="display rv">ADAS Multi-Task Perception</h1>
+      <p class="sub rv">One network runs five perception tasks at 30 FPS on about 9 W.</p>
+      <div class="chips rv"><span>DPU + Arm</span><span>MultiTask V3</span><span>INT8 ≈ FP32</span></div>
+    </div>
+    <div class="wrap">
+      <div class="hero-metric rv in-view">
+        <div class="v grad"><span class="cu">5</span> tasks</div>
+        <div class="lb"><div class="l">from one forward pass, 30 FPS</div><div class="m">Automotive · ADAS · Smart mobility</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OVERVIEW -->
+  <section id="overview" style="padding-top:40px">
+    <div class="wrap">
+      <p class="lit-p" data-lit>A single Vitis AI MultiTask V3 network runs five perception tasks at once on a 720p USB camera feed: object detection, semantic segmentation, lane segmentation, drivable-area segmentation and depth estimation. It runs on the DPU of a Kria KV260 at 30 FPS on about 9 W, and the INT8 model keeps the accuracy of its FP32 original. Because the five tasks share one backbone, the approach suits vehicles with a tight power budget.</p>
+      <div class="hls">
+        <div class="hl-card reveal" style="--d:0.00s"><span class="n">1</span><p>Detection, three kinds of segmentation and depth come from a single forward pass.</p></div>
+        <div class="hl-card reveal" style="--d:0.08s"><span class="n">2</span><p>The network runs at 30 FPS on about 9 W, on the DPU B4096 of a Kria KV260.</p></div>
+        <div class="hl-card reveal" style="--d:0.00s"><span class="n">3</span><p>The INT8 model keeps FP32 accuracy: 50.9 against 51.2 detection mAP.</p></div>
+        <div class="hl-card reveal" style="--d:0.08s"><span class="n">4</span><p>The demo was tested on day and night driving scenes.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section id="how" class="alt">
+    <div class="sec-title reveal wrap">
+      <p class="eyebrow">How it works</p>
+      <h2 class="headline">From the sensor<br>to the result.</h2>
+      <p class="sub">Every block below runs on the board. Follow one frame through the system.</p>
+    </div>
+    <div class="wide">
+      <figure class="diagram-card reveal" style="margin:0">
+        <img src="../assets/diagrams/f.svg" alt="A USB camera feeds the Arm cores on the KV260, which capture and pre-process each frame. The DPU runs MultiTask V3 with five task heads, and the Arm cores and GPU draw the overlay and send it to an HDMI monitor." loading="lazy">
+      </figure>
+    </div>
+    <div class="wrap">
+      <div class="pipe">
+        <span class="fill" aria-hidden="true"></span>
+        <ol>
+          <li><span class="n" aria-hidden="true">1</span><p>The Arm cores capture 720p frames from the USB camera over V4L2.</p></li>
+          <li><span class="n" aria-hidden="true">2</span><p>The Arm cores convert each frame to RGB, resize it to 320×512 and subtract the mean.</p></li>
+          <li><span class="n" aria-hidden="true">3</span><p>The DPU runs MultiTask V3, and all five task heads finish in one pass.</p></li>
+          <li><span class="n" aria-hidden="true">4</span><p>The Arm cores build the boxes, masks and depth map from the head outputs.</p></li>
+          <li><span class="n" aria-hidden="true">5</span><p>The Mali-400 GPU blends the full-frame masks into one overlay and sends it to HDMI, without loading the Arm cores.</p></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- PERFORMANCE -->
+  <section id="performance">
+    <div class="sec-title reveal wrap">
+      <p class="eyebrow">Performance</p>
+      <h2 class="headline">Measured<br>on the board.</h2>
+      <p class="sub">Each figure comes with the conditions it was measured under.</p>
+    </div>
+    <div class="wide">
+      <div class="perf-grid n5">
+        <div class="pt reveal" style="--d:0.00s"><div class="k">Throughput</div><div class="v grad"><span class="cu">30</span> FPS</div><p class="c">live 720p, all five tasks, end to end</p></div>
+        <div class="pt reveal" style="--d:0.08s"><div class="k">Power</div><div class="v grad">~9 W</div><p class="c">approximate, all five tasks running</p></div>
+        <div class="pt reveal" style="--d:0.16s"><div class="k">Detection mAP</div><div class="v grad long">50.9 (FP32 51.2)</div><p class="c">published Vitis AI 2.5 model zoo</p></div>
+        <div class="pt reveal" style="--d:0.00s"><div class="k">Segmentation mIoU</div><div class="v grad long">57.52 (FP32 58.14)</div><p class="c">published</p></div>
+        <div class="pt reveal" style="--d:0.08s"><div class="k">Drivable area mIoU</div><div class="v grad long">82.30 (FP32 82.57)</div><p class="c">published</p></div>
+      </div>
+      <div class="acc reveal">
+        <h3>INT8 against FP32</h3>
+        <p class="note">Accuracy of the INT8 model against FP32, from the published Vitis AI 2.5 model-zoo figures.</p>
+        <table><thead><tr><th>Task</th><th>Metric</th><th>INT8</th><th>FP32</th></tr></thead>
+        <tbody><tr><td>Detection</td><td>mAP</td><td>50.9</td><td>51.2</td></tr><tr><td>Semantic segmentation</td><td>mIoU</td><td>57.52</td><td>58.14</td></tr><tr><td>Drivable area</td><td>mIoU</td><td>82.30</td><td>82.57</td></tr><tr><td>Lane</td><td>IoU</td><td>44.01</td><td>43.71</td></tr><tr><td>Depth</td><td>SILog (lower is better)</td><td>9.32</td><td>8.78</td></tr></tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- DEVELOPMENT -->
+  <section id="development" class="dark-sec">
+    <div class="sec-title reveal wrap">
+      <p class="eyebrow">Development</p>
+      <h2 class="headline">How we<br>built it.</h2>
+    </div>
+    <div class="wide">
+      <p class="dev-text reveal">The network is MultiTask V3 from the Vitis AI 2.5 model zoo, deployed in INT8 on the DPU B4096 of the Kria KV260. The five heads share one ResNet-18 backbone, so each extra task adds only a small head rather than a whole network. The application captures the USB camera with V4L2, prepares each frame on the Arm cores, runs the network on the DPU, and turns the five head outputs into one overlay drawn by the Mali-400 GPU. Each frame is pre-processed once, and all five heads read the same backbone features. The demo was tested on day and night driving scenes.</p>
+
+
+    </div>
+  </section>
+
+  <!-- CAPABILITIES USED -->
+  <section id="capabilities-used">
+    <div class="sec-title reveal wrap">
+      <p class="eyebrow">Capabilities</p>
+      <h2 class="headline">What this system<br>puts to work.</h2>
+    </div>
+    <div class="wide">
+      <div class="caps">
+        <a class="cap reveal" style="--d:0.00s" href="../capabilities.html#ai-on-the-npu-and-dpu"><h3>AI on the NPU and DPU</h3><p>Vitis AI 6.1 snapshots and 2.5 xmodels, INT8 and mixed INT8 + BF16 quantization, several models sharing one accelerator.</p><span class="go">In 5 of 6 systems</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- SPECS -->
+  <section id="specs" class="alt">
+    <div class="sec-title reveal wrap">
+      <p class="eyebrow">Specifications</p>
+      <h2 class="headline">The details.</h2>
+    </div>
+    <div class="wide">
+      <div class="spec-grid">
+        <div class="reveal">
+          <table class="spec"><tbody>
+            <tr><td>Use cases</td><td>Traffic object detection, lane and drivable-area detection, depth estimation</td></tr>
+            <tr><td>Platform</td><td>Kria KV260 Vision AI Starter Kit, Zynq UltraScale+ K26 SOM</td></tr>
+            <tr><td>Compute</td><td>DPU B4096 (INT8), 4× Arm Cortex-A53, Mali-400 GPU</td></tr>
+            <tr><td>Models and algorithms</td><td>MultiTask V3, ResNet-18 backbone with five task heads, 320×512 INT8, 25.44 GFLOPs per frame</td></tr>
+            <tr><td>Inputs</td><td>720p USB camera</td></tr>
+            <tr><td>Outputs</td><td>HDMI with a live overlay</td></tr>
+            <tr><td>Software and tools</td><td>Vitis AI 2.5, V4L2 capture</td></tr>
+          </tbody></table>
+        </div>
+        <div class="bench reveal" style="--d:.1s">
+          <h3>On the bench</h3>
+          <ul>
+            <li>Kria KV260 Vision AI Starter Kit, which runs the full pipeline</li>
+            <li>720p USB camera for the live input</li>
+            <li>HDMI monitor for the live overlay</li>
+          </ul>
+        </div>
+      </div>
+      <div class="res reveal">
+        <h3>Resources</h3>
+        <ul>
+          <li><a href="https://www.amd.com/en/products/system-on-modules/kria/k26/kv260-vision-starter-kit.html" target="_blank" rel="noopener">Kria KV260 Vision AI Starter Kit</a><br>Board overview and documentation</li>
+          <li><a href="https://xilinx.github.io/kria-apps-docs/" target="_blank" rel="noopener">Kria applications documentation</a><br>Reference applications for the KV260</li>
+          <li><a href="https://docs.amd.com/r/2.5-English/ug1414-vitis-ai" target="_blank" rel="noopener">Vitis AI 2.5 user guide (UG1414)</a><br>The model flow and runtime</li>
+          <li><a href="https://docs.amd.com/r/en-US/pg338-dpu" target="_blank" rel="noopener">DPU product guide (PG338)</a><br>The DPU used here</li>
+          <li><a href="https://github.com/Xilinx/Vitis-AI/tree/v2.5/model_zoo/model-list/pt_multitaskv3_mixed_320_512_25.44G_2.5" target="_blank" rel="noopener">MultiTask V3 model card</a><br>Model details and downloads</li>
+          <li><a href="https://github.com/Xilinx/Vitis-AI/tree/v2.5/model_zoo" target="_blank" rel="noopener">Vitis AI 2.5 model zoo</a><br>Published accuracy and throughput</li>
+          <li><a href="https://github.com/bdd100k/bdd100k" target="_blank" rel="noopener">BDD100K</a>, <a href="https://www.cityscapes-dataset.com/" target="_blank" rel="noopener">Cityscapes</a>, <a href="https://www.cvlibs.net/datasets/kitti/" target="_blank" rel="noopener">KITTI</a><br>The training datasets</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- PREVIOUS / NEXT -->
+  <section style="padding:90px 0 40px">
+    <div class="wide">
+      <div class="pn">
+        <a class="reveal" data-tint="e" href="lidar-person-detection.html"><span class="dir">‹ Previous system</span><h3>Lidar Person Detection</h3><div class="v grad">0.174 ms</div></a>
+        <a class="nx reveal" style="--d:.08s" data-tint="a" href="pcie-accelerator-switching.html"><span class="dir">Next system ›</span><h3>One PCIe Card, Many Accelerators</h3><div class="v grad">3.2 s</div></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-band">
+    <div class="wrap reveal">
+      <p class="eyebrow">Get in touch</p>
+      <h2 class="headline">Want this on<br>your sensors?</h2>
+      <p class="sub">Tell us your sensor, your targets and your limits. We will tell you how close this design is to what you need.</p>
+      <div class="ctas">
+        <a class="pill" href="../index.html#contact">Talk to our engineers</a>
+        <a class="more" href="../index.html#systems">See all systems</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wide">
+    <div class="fb"><img src="../assets/logo-empa.svg" alt="Empa Electronics"><span>Tiremo Vision · Edge AI on AMD adaptive SoCs</span></div>
+    <div>Figures measured on our boards or taken from post-route reports. Product names are trademarks of their respective owners.</div>
+  </div>
+</footer>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

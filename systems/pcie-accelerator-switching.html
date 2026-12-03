@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One PCIe Card, Many Accelerators · Tiremo Vision</title>
+<meta name="description" content="A single card loads a new FPGA accelerator in about 3 seconds while the PC keeps running.">
+<script>document.documentElement.classList.add("js")</script>
+<link rel="icon" href="../assets/logo-tiremo-vision-light.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body class="page-sub" data-tint="a">
+<a class="skip" href="#overview">Skip to content</a>
+<header class="gnav">
+  <div class="wide">
+    <a class="brand" href="../index.html" aria-label="Tiremo Vision home">
+      <img class="empa" src="../assets/logo-empa.svg" alt="Empa Electronics">
+      <span class="bar" aria-hidden="true"></span>
+      <span class="tv-wrap"><img class="tv" src="../assets/logo-tiremo-vision-light.svg" alt="Tiremo Vision"></span>
+    </a>
+    <nav aria-label="Site">
+      <a href="../index.html#systems" aria-current="page">Systems</a>
+      <a href="../capabilities.html">Capabilities</a>
+      <a href="../index.html#platforms">Platforms</a>
+      <a href="../index.html#process">How we work</a>
+    </nav>
+    <a class="pill sm" href="../index.html#contact">Contact us</a>
+  </div>
+</header>
+<div class="lnav">
+  <div class="wide">
+    <a class="lt" href="#top">One PCIe Card, Many Accelerators</a>
+    <nav aria-label="On this page">
+      <a href="#overview">Overview</a>
+      <a href="#how">How it works</a>
+      <a href="#performance">Performance</a>
+      <a href="#development">Development</a>
+      <a href="#specs">Specs</a>
+    </nav>
+    <a class="pill sm ghost" href="../index.html#contact">Talk to us</a>
+  </div>
+</div>
+
+<main id="top">
+  <!-- HERO -->
+  <div class="sys-hero" data-tint="a">
+    <div class="wrap">
+      <a class="crumb rv" href="../index.html#systems">‹ All systems</a>
+      <p class="eyebrow rv">Zynq-7015 PCIe card</p>
+      <h1 class="display rv">One PCIe Card, Many Accelerators</h1>
+      <p class="sub rv">A single card loads a new FPGA accelerator in about 3 seconds while the PC keeps running.</p>
+      <div class="chips rv"><span>PL + Arm + host</span><span>HLS kernels</span><span>PCIe · VFIO</span></div>
+    </div>
+    <div class="wrap">
+      <div class="hero-metric rv in-view">
+        <div class="v grad"><span class="cu">3.2</span> s</div>
+        <div class="lb"><div class="l">per accelerator switch, 6 of 6 live switches</div><div class="m">Test &amp; measurement · Industrial PCs · Machine vision</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OVERVIEW -->
+  <section id="overview" style="padding-top:40px">
+    <div class="wrap">
+      <p class="lit-p" data-lit>A Zynq-7015 PCIe card sits in an ordinary desktop PC and works as a fixed shell for FPGA accelerators. Each accelerator is one bitstream file built to the same rules, and the PC keeps as many of them as it needs. To switch, the PC sends the new bitstream over PCIe and the card reloads its programmable logic in about 3 seconds. No reboot, SD card change or JTAG cable is needed. A small loader on the card's Arm core checks every image, and if the new design does not answer, it puts the last working one back. The demo switches live between a video stabilizer and a face tracker, both running in the PL.</p>
+      <div class="hls">
+        <div class="hl-card reveal" style="--d:0.00s"><span class="n">1</span><p>One card holds any number of accelerators, one bitstream each.</p></div>
+        <div class="hl-card reveal" style="--d:0.08s"><span class="n">2</span><p>A switch takes 3.2 to 3.3 s, and 6 of 6 live switches in both directions succeeded.</p></div>
+        <div class="hl-card reveal" style="--d:0.00s"><span class="n">3</span><p>A damaged or unconfirmed design is replaced by the last good one automatically, so a failed update cannot leave the card dead.</p></div>
+        <div class="hl-card reveal" style="--d:0.08s"><span class="n">4</span><p>The PC talks to the card from user space through VFIO, with no kernel driver to build or sign.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section id="how" class="alt">
+    <div class="sec-title reveal wrap">
+      <p class="eyebrow">How it works</p>
+      <h2 class="headline">From the sensor<br>to the result.</h2>
+      <p class="sub">Every block below runs on the board. Follow one frame through the system.</p>
+    </div>
+    <div class="wide">
+      <figure class="diagram-card reveal" style="margin:0">
+        <img src="../assets/diagrams/a.svg" alt="The host PC keeps a library of bitstreams and reaches the Zynq-7015 card over PCIe through VFIO. On the card, the XDMA endpoint and one accelerator at a time live in the PL, and the Arm loader checks each image and reloads the PL through PCAP." loading="lazy">
+      </figure>
+    </div>
+    <div class="wrap">
+      <div class="pipe">
+        <span class="fill" aria-hidden="true"></span>
+        <ol>
+          <li><span class="n" aria-hidden="true">1</span><p>The PC keeps each accelerator as one bitstream file, and the demo launcher picks the one to run.</p></li>
+          <li><span class="n" aria-hidden="true">2</span><p>To switch, the PC writes the new bitstream into the card's DDR over PCIe and leaves a LOAD command in a mailbox.</p></li>
+          <li><span class="n" aria-hidden="true">3</span><p>The loader on the Arm core checks the length and CRC-32, then reloads the PL through PCAP.</p></li>
+          <li><span class="n" aria-hidden="true">4</span><p>The new design's PCIe endpoint brings the link back. The PC rescans the bus and checks the device ID.</p></li>
+          <li><span class="n" aria-hidden="true">5</span><p>The PC sends CONFIRM, and the loader keeps the new design. Without it, the loader restores the previous design after 15 s.</p></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- PERFORMANCE -->
+  <section id="performance">
+    <div class="sec-title reveal wrap">
+      <p class="eyebrow">Performance</p>
+      <h2 class="headline">Measured<br>on the board.</h2>
+      <p class="sub">Each figure comes with the conditions it was measured under.</p>
+    </div>
+    <div class="wide">
+      <div class="perf-grid n6">
+        <div class="pt reveal" style="--d:0.00s"><div class="k">Switch time</div><div class="v grad">3.2–3.3 s</div><p class="c">live demo, 6 of 6 switches, both directions</p></div>
+        <div class="pt reveal" style="--d:0.08s"><div class="k">Bitstream upload</div><div class="v grad"><span class="cu">17</span> ms</div><p class="c">over PCIe Gen1 x1</p></div>
+        <div class="pt reveal" style="--d:0.16s"><div class="k">Recovery from a damaged bitstream</div><div class="v grad"><span class="cu">5.2</span> s</div><p class="c">4 KB corrupted with a valid header</p></div>
+        <div class="pt reveal" style="--d:0.00s"><div class="k">Stabilizer</div><div class="v grad"><span class="cu">29.8</span> FPS</div><p class="c">1280×720, 16.5 ms FPGA time per frame</p></div>
+        <div class="pt reveal" style="--d:0.08s"><div class="k">Host CPU load</div><div class="v grad long">~6 % of one core</div><p class="c">stabilizer running</p></div>
+        <div class="pt reveal" style="--d:0.16s"><div class="k">Face tracker</div><div class="v grad long">~1.6 ms / frame</div><p class="c">on the FPGA, 30 FPS live</p></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- DEVELOPMENT -->
+  <section id="development" class="dark-sec">
+    <div class="sec-title reveal wrap">
+      <p class="eyebrow">Development</p>
+      <h2 class="headline">How we<br>built it.</h2>
+    </div>
+    <div class="wide">
+      <p class="dev-text reveal">The card runs a fixed shell: the rules every design follows so that it can be swapped in. They cover the AMD XDMA PCIe endpoint, the BAR sizes, the DDR address map, and the PS ports and clocks that the boot design enables. The accelerators are written in Vitis HLS and built in Vivado 2025.2. A bare-metal loader on the Arm core handles the mailbox, the CRC check, the PCAP reload and the confirm-or-revert logic. On the PC, a Python stack reaches the card through VFIO, uploads bitstreams, retrains the PCIe link and runs both demos.</p>
+      <p class="solved-h reveal">A few problems were solved along the way</p>
+      <div class="solved">
+        <div class="reveal" style="--d:0.00s"><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11"/><path d="M8.5 13.5l3 3 6-7"/></svg><p>The PC sizes PCIe address windows only once, at boot. The first tracker switch failed because its BAR was larger than the boot design's. Every design now uses BAR0 at 1 MB and BAR1 at 64 KB, and that became the shell contract.</p></div>
+        <div class="reveal" style="--d:0.08s"><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11"/><path d="M8.5 13.5l3 3 6-7"/></svg><p>After a rescan, the Linux serial driver claimed the card before VFIO could. The tools now rebind it to vfio-pci.</p></div>
+        <div class="reveal" style="--d:0.00s"><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11"/><path d="M8.5 13.5l3 3 6-7"/></svg><p>A half-open VFIO group blocked every retry with &quot;busy&quot;. The DMA layer now closes it on failure.</p></div>
+        <div class="reveal" style="--d:0.08s"><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11"/><path d="M8.5 13.5l3 3 6-7"/></svg><p>The confirm-or-revert loader turned a broken bitstream into a 5 s detour instead of a lost card.</p></div>
+      </div>
+      <div class="next-call reveal"><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11"/><path d="M9 13h8M13.5 9l4 4-4 4"/></svg><div><div class="k">Next</div><p>A new boot image will be written to the SD card over PCIe, the switch will be brought under 2 s, and more accelerators will be added to the launcher.</p></div></div>
+    </div>
+  </section>
+
+  <!-- CAPABILITIES USED -->
+  <section id="capabilities-used">
+    <div class="sec-title reveal wrap">
+      <p class="eyebrow">Capabilities</p>
+      <h2 class="headline">What this system<br>puts to work.</h2>
+    </div>
+    <div class="wide">
+      <div class="caps">
+        <a class="cap reveal" style="--d:0.00s" href="../capabilities.html#fpga-platform-design"><h3>FPGA platform design</h3><p>Vivado block designs, extensible Vitis platforms, clocking, NoC and DDR planning, timing closure at 450–500 MHz.</p><span class="go">In 4 of 6 systems</span></a>
+        <a class="cap reveal" style="--d:0.08s" href="../capabilities.html#custom-pl-accelerators"><h3>Custom PL accelerators</h3><p>HLS kernels for corner detection, BRIEF, RANSAC with Kalman, warping, KCF with FFT and lidar point filtering.</p><span class="go">In 3 of 6 systems</span></a>
+        <a class="cap reveal" style="--d:0.16s" href="../capabilities.html#pcie-and-host-software"><h3>PCIe and host software</h3><p>XDMA endpoints, BAR planning, DMA descriptor chains, and VFIO user-space drivers with no kernel module.</p><span class="go">In 1 of 6 systems</span></a>
+        <a class="cap reveal" style="--d:0.00s" href="../capabilities.html#runtime-reconfiguration"><h3>Runtime reconfiguration</h3><p>A full reload of the programmable logic over PCAP while the host keeps running, with a CRC check and automatic revert.</p><span class="go">In 1 of 6 systems</span></a>
+        <a class="cap reveal" style="--d:0.08s" href="../capabilities.html#tracking-and-analytics"><h3>Tracking and analytics</h3><p>Kalman and Hungarian multi-object tracking, ByteTrack, appearance ReID and KCF visual tracking.</p><span class="go">In 2 of 6 systems</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- SPECS -->
+  <section id="specs" class="alt">
+    <div class="sec-title reveal wrap">
+      <p class="eyebrow">Specifications</p>
+      <h2 class="headline">The details.</h2>
+    </div>
+    <div class="wide">
+      <div class="spec-grid">
+        <div class="reveal">
+          <table class="spec"><tbody>
+            <tr><td>Use cases</td><td>Multi-function PCIe accelerator cards, safe field updates of FPGA designs, video stabilization, visual tracking</td></tr>
+            <tr><td>Platform</td><td>Deico PCIe card, Zynq-7015 (xc7z015clg485-1), 1 GB DDR3, SD card boot</td></tr>
+            <tr><td>Compute</td><td>Programmable logic for the accelerators, Arm Cortex-A9 bare-metal loader, host x86 CPU for capture and display</td></tr>
+            <tr><td>Models and algorithms</td><td>Stabilizer: FAST-9 corners, 256-bit BRIEF, RANSAC, Kalman smoothing, bilinear warp. Tracker: KCF with FFT, Gaussian kernel, 3 scales</td></tr>
+            <tr><td>Inputs</td><td>USB camera on the PC; bitstreams and frames over PCIe Gen1 x1</td></tr>
+            <tr><td>Outputs</td><td>PC monitor; DMA at 220 MB/s to the card and 233 MB/s back</td></tr>
+            <tr><td>Software and tools</td><td>Vivado and Vitis HLS 2025.2, Ubuntu 24.04 with VFIO, Python 3, OpenCV, GTK 3, GStreamer</td></tr>
+          </tbody></table>
+        </div>
+        <div class="bench reveal" style="--d:.1s">
+          <h3>On the bench</h3>
+          <ul>
+            <li>Desktop PC with Ubuntu 24.04 and the card in a PCIe slot</li>
+            <li>Deico Zynq-7015 PCIe card, which boots from its SD card before the PC starts</li>
+            <li>USB camera on the PC, for the live input</li>
+            <li>Monitor on the PC, for both demos and the switch screen</li>
+          </ul>
+        </div>
+      </div>
+      <div class="res reveal">
+        <h3>Resources</h3>
+        <ul>
+          <li><a href="https://www.amd.com/en/products/adaptive-socs-and-fpgas/soc/zynq-7000.html" target="_blank" rel="noopener">Zynq-7000 SoC</a><br>The device family</li>
+          <li><a href="https://docs.amd.com/r/en-US/pg195-pcie-dma" target="_blank" rel="noopener">DMA/Bridge Subsystem for PCI Express (PG195)</a><br>The XDMA endpoint IP</li>
+          <li><a href="https://docs.amd.com/r/en-US/ug585-zynq-7000-SoC-TRM" target="_blank" rel="noopener">Zynq-7000 SoC Technical Reference Manual (UG585)</a><br>PCAP and reconfiguration of the PL</li>
+          <li><a href="https://docs.kernel.org/driver-api/vfio.html" target="_blank" rel="noopener">VFIO</a><br>Device access from user space in Linux</li>
+          <li><a href="https://github.com/opencv/opencv_zoo" target="_blank" rel="noopener">OpenCV Zoo</a><br>The YuNet and SFace face models</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- PREVIOUS / NEXT -->
+  <section style="padding:90px 0 40px">
+    <div class="wide">
+      <div class="pn">
+        <a class="reveal" data-tint="f" href="adas-multitask-perception.html"><span class="dir">‹ Previous system</span><h3>ADAS Multi-Task Perception</h3><div class="v grad">5 tasks</div></a>
+        <a class="nx reveal" style="--d:.08s" data-tint="b" href="drone-vision-tracking.html"><span class="dir">Next system ›</span><h3>Air-to-All-Around Vision Tracking</h3><div class="v grad">60 FPS</div></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-band">
+    <div class="wrap reveal">
+      <p class="eyebrow">Get in touch</p>
+      <h2 class="headline">Want this on<br>your sensors?</h2>
+      <p class="sub">Tell us your sensor, your targets and your limits. We will tell you how close this design is to what you need.</p>
+      <div class="ctas">
+        <a class="pill" href="../index.html#contact">Talk to our engineers</a>
+        <a class="more" href="../index.html#systems">See all systems</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wide">
+    <div class="fb"><img src="../assets/logo-empa.svg" alt="Empa Electronics"><span>Tiremo Vision · Edge AI on AMD adaptive SoCs</span></div>
+    <div>Figures measured on our boards or taken from post-route reports. Product names are trademarks of their respective owners.</div>
+  </div>
+</footer>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

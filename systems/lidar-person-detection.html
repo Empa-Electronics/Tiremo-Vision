@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lidar Person Detection · Tiremo Vision</title>
+<meta name="description" content="A low-cost 2-D lidar on a servo becomes a 3-D sensor that tells people from objects.">
+<script>document.documentElement.classList.add("js")</script>
+<link rel="icon" href="../assets/logo-tiremo-vision-light.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body class="page-sub" data-tint="e">
+<a class="skip" href="#overview">Skip to content</a>
+<header class="gnav">
+  <div class="wide">
+    <a class="brand" href="../index.html" aria-label="Tiremo Vision home">
+      <img class="empa" src="../assets/logo-empa.svg" alt="Empa Electronics">
+      <span class="bar" aria-hidden="true"></span>
+      <span class="tv-wrap"><img class="tv" src="../assets/logo-tiremo-vision-light.svg" alt="Tiremo Vision"></span>
+    </a>
+    <nav aria-label="Site">
+      <a href="../index.html#systems" aria-current="page">Systems</a>
+      <a href="../capabilities.html">Capabilities</a>
+      <a href="../index.html#platforms">Platforms</a>
+      <a href="../index.html#process">How we work</a>
+    </nav>
+    <a class="pill sm" href="../index.html#contact">Contact us</a>
+  </div>
+</header>
+<div class="lnav">
+  <div class="wide">
+    <a class="lt" href="#top">Lidar Person Detection</a>
+    <nav aria-label="On this page">
+      <a href="#overview">Overview</a>
+      <a href="#how">How it works</a>
+      <a href="#performance">Performance</a>
+      <a href="#development">Development</a>
+      <a href="#specs">Specs</a>
+    </nav>
+    <a class="pill sm ghost" href="../index.html#contact">Talk to us</a>
+  </div>
+</div>
+
+<main id="top">
+  <!-- HERO -->
+  <div class="sys-hero" data-tint="e">
+    <div class="wrap">
+      <a class="crumb rv" href="../index.html#systems">‹ All systems</a>
+      <p class="eyebrow rv">Kria KR260</p>
+      <h1 class="display rv">Lidar Person Detection</h1>
+      <p class="sub rv">A low-cost 2-D lidar on a servo becomes a 3-D sensor that tells people from objects.</p>
+      <div class="chips rv"><span>DPU + custom PL IP</span><span>PersonNet</span><span>Works in the dark</span></div>
+    </div>
+    <div class="wrap">
+      <div class="hero-metric rv in-view">
+        <div class="v grad"><span class="cu">0.174</span> ms</div>
+        <div class="lb"><div class="l">per person classification on the DPU</div><div class="m">Robotics · Machine safety · Smart buildings</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OVERVIEW -->
+  <section id="overview" style="padding-top:40px">
+    <div class="wrap">
+      <p class="lit-p" data-lit>A YDLIDAR X2, a low-cost 2-D laser scanner, is tilted up and down by a servo so that it sweeps the room in 3-D. On a Kria KR260, our own lidar_filter block in the programmable logic cleans each turn of points and converts it into x, y and z. The Arm cores build a map of the ground and the objects on it, and a small network on the DPU decides for each object whether it is a person. The sensor uses a laser, so it works in the dark and keeps no camera images.</p>
+      <div class="hls">
+        <div class="hl-card reveal" style="--d:0.00s"><span class="n">1</span><p>Our own HLS accelerator and the AMD DPU share one bitstream and one DDR, and no lidar data passes through the CPU caches.</p></div>
+        <div class="hl-card reveal" style="--d:0.08s"><span class="n">2</span><p>Point filtering takes 0.51 ms per turn in the PL, and classification takes 0.174 ms per object on the DPU.</p></div>
+        <div class="hl-card reveal" style="--d:0.00s"><span class="n">3</span><p>A 2-D scanner and a servo give a 3-D view at a fraction of the cost of a 3-D lidar.</p></div>
+        <div class="hl-card reveal" style="--d:0.08s"><span class="n">4</span><p>No camera images are taken, which suits privacy-sensitive sites and dark areas.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section id="how" class="alt">
+    <div class="sec-title reveal wrap">
+      <p class="eyebrow">How it works</p>
+      <h2 class="headline">From the sensor<br>to the result.</h2>
+      <p class="sub">Every block below runs on the board. Follow one frame through the system.</p>
+    </div>
+    <div class="wide">
+      <figure class="diagram-card reveal" style="margin:0">
+        <img src="../assets/diagrams/e.svg" alt="The YDLIDAR X2 and the servo connect to the Arm cores of the KR260. The lidar_filter block in the PL cleans the points, the Arm cores build the map, the DPU runs PersonNet on each object, and the display panel shows the people found." loading="lazy">
+      </figure>
+    </div>
+    <div class="wrap">
+      <div class="pipe">
+        <span class="fill" aria-hidden="true"></span>
+        <ol>
+          <li><span class="n" aria-hidden="true">1</span><p>The lidar sends one turn of about 250 samples every 95 ms over USB.</p></li>
+          <li><span class="n" aria-hidden="true">2</span><p>The main thread sorts the turn by angle and adds the servo angle, read once per turn.</p></li>
+          <li><span class="n" aria-hidden="true">3</span><p>The turn and 64 settings go to DDR, and lidar_filter in the programmable logic writes the cleaned x, y and z points back in 0.51 ms.</p></li>
+          <li><span class="n" aria-hidden="true">4</span><p>A worker thread adds the points to the map as one slice and finds the ground, the objects and the mesh.</p></li>
+          <li><span class="n" aria-hidden="true">5</span><p>Once per sweep, each object becomes a 2×48×32 front view, and PersonNet on the DPU gives the chance that it is a person.</p></li>
+          <li><span class="n" aria-hidden="true">6</span><p>The display shows the numbered people, the HUMAN DETECTED banner and the status rows.</p></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- PERFORMANCE -->
+  <section id="performance">
+    <div class="sec-title reveal wrap">
+      <p class="eyebrow">Performance</p>
+      <h2 class="headline">Measured<br>on the board.</h2>
+      <p class="sub">Each figure comes with the conditions it was measured under.</p>
+    </div>
+    <div class="wide">
+      <div class="perf-grid n5">
+        <div class="pt reveal" style="--d:0.00s"><div class="k">Point filtering</div><div class="v grad long"><span class="cu">0.51</span> ms / turn</div><p class="c">lidar_filter in the PL</p></div>
+        <div class="pt reveal" style="--d:0.08s"><div class="k">Person classification</div><div class="v grad long"><span class="cu">0.174</span> ms / object</div><p class="c">PersonNet on the DPU B1024</p></div>
+        <div class="pt reveal" style="--d:0.16s"><div class="k">Lidar input</div><div class="v grad long">~250 samples / 95 ms</div><p class="c">YDLIDAR X2</p></div>
+        <div class="pt reveal" style="--d:0.00s"><div class="k">Map update</div><div class="v grad">80–200 ms</div><p class="c">Arm worker thread</p></div>
+        <div class="pt reveal" style="--d:0.08s"><div class="k">Programmable logic</div><div class="v grad long">47 % LUT · 75 % BRAM · 22 % DSP</div><p class="c">after routing, timing met</p></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- DEVELOPMENT -->
+  <section id="development" class="dark-sec">
+    <div class="sec-title reveal wrap">
+      <p class="eyebrow">Development</p>
+      <h2 class="headline">How we<br>built it.</h2>
+    </div>
+    <div class="wide">
+      <p class="dev-text reveal">The hardware is one programmable logic design, lidar-b1024, that puts the AMD DPU and our lidar_filter HLS block side by side. Both run at 300 MHz, with the DPU's DSP blocks at 600 MHz. The Arm cores reach their registers through the HPM0 ports and hear back through an interrupt controller, while the data moves through five 128-bit ports straight to DDR. The software on the Arm cores assembles each turn, builds the map and runs a person server that sends each object's front view to the DPU.</p>
+      <p class="solved-h reveal">A few points shaped the design</p>
+      <div class="solved">
+        <div class="reveal" style="--d:0.00s"><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11"/><path d="M8.5 13.5l3 3 6-7"/></svg><p>The filtering chain runs in the programmable logic in 0.51 ms per turn, which leaves the Arm cores free for mapping.</p></div>
+        <div class="reveal" style="--d:0.08s"><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11"/><path d="M8.5 13.5l3 3 6-7"/></svg><p>Lidar turns, settings, weights and results travel through shared DDR, never through the CPU caches.</p></div>
+        <div class="reveal" style="--d:0.00s"><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11"/><path d="M8.5 13.5l3 3 6-7"/></svg><p>Control and data never share a path: registers go through HPM0, completion comes back as an interrupt, data uses the HP ports.</p></div>
+      </div>
+      <div class="next-call reveal"><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11"/><path d="M9 13h8M13.5 9l4 4-4 4"/></svg><div><div class="k">Next</div><p>The map building, now the slowest step, will be made faster.</p></div></div>
+    </div>
+  </section>
+
+  <!-- CAPABILITIES USED -->
+  <section id="capabilities-used">
+    <div class="sec-title reveal wrap">
+      <p class="eyebrow">Capabilities</p>
+      <h2 class="headline">What this system<br>puts to work.</h2>
+    </div>
+    <div class="wide">
+      <div class="caps">
+        <a class="cap reveal" style="--d:0.00s" href="../capabilities.html#ai-on-the-npu-and-dpu"><h3>AI on the NPU and DPU</h3><p>Vitis AI 6.1 snapshots and 2.5 xmodels, INT8 and mixed INT8 + BF16 quantization, several models sharing one accelerator.</p><span class="go">In 5 of 6 systems</span></a>
+        <a class="cap reveal" style="--d:0.08s" href="../capabilities.html#fpga-platform-design"><h3>FPGA platform design</h3><p>Vivado block designs, extensible Vitis platforms, clocking, NoC and DDR planning, timing closure at 450–500 MHz.</p><span class="go">In 4 of 6 systems</span></a>
+        <a class="cap reveal" style="--d:0.16s" href="../capabilities.html#custom-pl-accelerators"><h3>Custom PL accelerators</h3><p>HLS kernels for corner detection, BRIEF, RANSAC with Kalman, warping, KCF with FFT and lidar point filtering.</p><span class="go">In 3 of 6 systems</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- SPECS -->
+  <section id="specs" class="alt">
+    <div class="sec-title reveal wrap">
+      <p class="eyebrow">Specifications</p>
+      <h2 class="headline">The details.</h2>
+    </div>
+    <div class="wide">
+      <div class="spec-grid">
+        <div class="reveal">
+          <table class="spec"><tbody>
+            <tr><td>Use cases</td><td>Person detection around machines, safety zones, entrance monitoring</td></tr>
+            <tr><td>Platform</td><td>Kria KR260 Robotics Starter Kit, Zynq UltraScale+ K26 SOM</td></tr>
+            <tr><td>Compute</td><td>DPU B1024 (INT8) and the lidar_filter HLS block in the PL, Arm Cortex-A53 for mapping</td></tr>
+            <tr><td>Models and algorithms</td><td>lidar_filter: edge filter, thin rule, line median, window, time and cross grid, x y z conversion. PersonNet on a 2×48×32 front view per object</td></tr>
+            <tr><td>Inputs</td><td>YDLIDAR X2 over USB, servo angle through a U2D2 adapter</td></tr>
+            <tr><td>Outputs</td><td>Display panel over DisplayPort with numbered people and status rows</td></tr>
+            <tr><td>Software and tools</td><td>Vivado and Vitis HLS, Vitis AI DPU flow, Linux on the KR260</td></tr>
+          </tbody></table>
+        </div>
+        <div class="bench reveal" style="--d:.1s">
+          <h3>On the bench</h3>
+          <ul>
+            <li>Kria KR260, which runs the full pipeline</li>
+            <li>YDLIDAR X2 on a servo with a U2D2 adapter, for the 3-D sweep</li>
+            <li>Display panel on DisplayPort, for the person map</li>
+          </ul>
+        </div>
+      </div>
+      <div class="res reveal">
+        <h3>Resources</h3>
+        <ul>
+          <li><a href="https://www.amd.com/en/products/system-on-modules/kria/k26/kr260-robotics-starter-kit.html" target="_blank" rel="noopener">Kria KR260 Robotics Starter Kit</a><br>Board overview and documentation</li>
+          <li><a href="https://docs.amd.com/r/en-US/ug1399-vitis-hls" target="_blank" rel="noopener">Vitis HLS user guide (UG1399)</a><br>The tool used for lidar_filter</li>
+          <li><a href="https://vitisai.docs.amd.com/" target="_blank" rel="noopener">Vitis AI documentation</a><br>From a trained model to the DPU</li>
+          <li><a href="https://www.ydlidar.com/" target="_blank" rel="noopener">YDLIDAR</a><br>Maker of the X2 2-D lidar</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- PREVIOUS / NEXT -->
+  <section style="padding:90px 0 40px">
+    <div class="wide">
+      <div class="pn">
+        <a class="reveal" data-tint="d" href="smart-camera-person-tracker.html"><span class="dir">‹ Previous system</span><h3>Smart Camera Person Tracker</h3><div class="v grad">120 s</div></a>
+        <a class="nx reveal" style="--d:.08s" data-tint="f" href="adas-multitask-perception.html"><span class="dir">Next system ›</span><h3>ADAS Multi-Task Perception</h3><div class="v grad">5 tasks</div></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-band">
+    <div class="wrap reveal">
+      <p class="eyebrow">Get in touch</p>
+      <h2 class="headline">Want this on<br>your sensors?</h2>
+      <p class="sub">Tell us your sensor, your targets and your limits. We will tell you how close this design is to what you need.</p>
+      <div class="ctas">
+        <a class="pill" href="../index.html#contact">Talk to our engineers</a>
+        <a class="more" href="../index.html#systems">See all systems</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wide">
+    <div class="fb"><img src="../assets/logo-empa.svg" alt="Empa Electronics"><span>Tiremo Vision · Edge AI on AMD adaptive SoCs</span></div>
+    <div>Figures measured on our boards or taken from post-route reports. Product names are trademarks of their respective owners.</div>
+  </div>
+</footer>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Air-to-All-Around Vision Tracking · Tiremo Vision</title>
+<meta name="description" content="An AI drone flies by its camera alone and makes a decision 60 times a second.">
+<script>document.documentElement.classList.add("js")</script>
+<link rel="icon" href="../assets/logo-tiremo-vision-light.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body class="page-sub" data-tint="b">
+<a class="skip" href="#overview">Skip to content</a>
+<header class="gnav">
+  <div class="wide">
+    <a class="brand" href="../index.html" aria-label="Tiremo Vision home">
+      <img class="empa" src="../assets/logo-empa.svg" alt="Empa Electronics">
+      <span class="bar" aria-hidden="true"></span>
+      <span class="tv-wrap"><img class="tv" src="../assets/logo-tiremo-vision-light.svg" alt="Tiremo Vision"></span>
+    </a>
+    <nav aria-label="Site">
+      <a href="../index.html#systems" aria-current="page">Systems</a>
+      <a href="../capabilities.html">Capabilities</a>
+      <a href="../index.html#platforms">Platforms</a>
+      <a href="../index.html#process">How we work</a>
+    </nav>
+    <a class="pill sm" href="../index.html#contact">Contact us</a>
+  </div>
+</header>
+<div class="lnav">
+  <div class="wide">
+    <a class="lt" href="#top">Air-to-All-Around Vision Tracking</a>
+    <nav aria-label="On this page">
+      <a href="#overview">Overview</a>
+      <a href="#how">How it works</a>
+      <a href="#performance">Performance</a>
+      <a href="#development">Development</a>
+      <a href="#specs">Specs</a>
+    </nav>
+    <a class="pill sm ghost" href="../index.html#contact">Talk to us</a>
+  </div>
+</div>
+
+<main id="top">
+  <!-- HERO -->
+  <div class="sys-hero" data-tint="b">
+    <div class="wrap">
+      <a class="crumb rv" href="../index.html#systems">‹ All systems</a>
+      <p class="eyebrow rv">Versal AI Edge VEK280</p>
+      <h1 class="display rv">Air-to-All-Around Vision Tracking</h1>
+      <p class="sub rv">An AI drone flies by its camera alone and makes a decision 60 times a second.</p>
+      <div class="chips rv"><span>AI Engine NPU + Arm</span><span>YOLOv8s INT8/BF16</span><span>Counter-UAV</span></div>
+    </div>
+    <div class="wrap">
+      <div class="hero-metric rv in-view">
+        <div class="v grad"><span class="cu">60</span> FPS</div>
+        <div class="lb"><div class="l">1080p60 HDMI 2.1, every frame inferred</div><div class="m">Counter-UAV · Drone autonomy · ADAS testing</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OVERVIEW -->
+  <section id="overview" style="padding-top:40px">
+    <div class="wrap">
+      <p class="lit-p" data-lit>A person flies a drone through a simulated town, and a second drone, controlled by AI, has only its own camera to work from. The VEK280 receives that camera feed over HDMI 2.1. It detects aircraft and ground objects with a YOLOv8s model on its AI Engine NPU, and sends flight commands back over Ethernet 60 times a second, either to chase the other drone or to escape from it. One screen shows the human pilot's view, and the other shows what the AI drone sees, with its detections and tracking state.</p>
+      <div class="hls">
+        <div class="hl-card reveal" style="--d:0.00s"><span class="n">1</span><p>Seeing, deciding and acting all run on one Versal AI Edge device, with flight commands sent back at 60 Hz.</p></div>
+        <div class="hl-card reveal" style="--d:0.08s"><span class="n">2</span><p>The board is never told where the other drone is. It works from vision alone.</p></div>
+        <div class="hl-card reveal" style="--d:0.00s"><span class="n">3</span><p>In Interceptor mode the AI drone chases, and in Hunter mode it escapes. It can fly as a quadcopter or a fixed-wing aircraft.</p></div>
+        <div class="hl-card reveal" style="--d:0.08s"><span class="n">4</span><p>The heavy layers run in INT8 and the detection heads in BF16, which keeps accuracy where it matters.</p></div>
+        <div class="hl-card reveal" style="--d:0.00s"><span class="n">5</span><p>The detectors were trained on open real-image datasets. The simulator is used only for testing.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section id="how" class="alt">
+    <div class="sec-title reveal wrap">
+      <p class="eyebrow">How it works</p>
+      <h2 class="headline">From the sensor<br>to the result.</h2>
+      <p class="sub">Every block below runs on the board. Follow one frame through the system.</p>
+    </div>
+    <div class="wide">
+      <figure class="diagram-card reveal" style="margin:0">
+        <img src="../assets/diagrams/b.svg" alt="The simulator PC sends the AI drone's camera over HDMI 2.1 to the VEK280. The PL receives it into LPDDR, the AI Engine NPU runs YOLOv8s, the Arm cores track and decide, and flight commands return over Ethernet." loading="lazy">
+      </figure>
+    </div>
+    <div class="wrap">
+      <div class="pipe">
+        <span class="fill" aria-hidden="true"></span>
+        <ol>
+          <li><span class="n" aria-hidden="true">1</span><p>The simulator PC renders the AI drone's camera view and sends it at 1080p over HDMI 2.1.</p></li>
+          <li><span class="n" aria-hidden="true">2</span><p>The HDMI 2.1 receiver in the programmable logic writes each frame to LPDDR. All engines share this memory through the network on chip.</p></li>
+          <li><span class="n" aria-hidden="true">3</span><p>The Arm cores crop the model's region of the frame, scale it and quantize it once.</p></li>
+          <li><span class="n" aria-hidden="true">4</span><p>The AI Engine NPU runs YOLOv8s, including box decoding, so the Arm cores get a ready table of boxes.</p></li>
+          <li><span class="n" aria-hidden="true">5</span><p>The Arm cores run NMS, tracking and the chase or escape law, which turn the detections into a flight command.</p></li>
+          <li><span class="n" aria-hidden="true">6</span><p>The AI view goes out on HDMI 2.1, and the command returns to the simulator over Ethernet at 60 Hz.</p></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- PERFORMANCE -->
+  <section id="performance">
+    <div class="sec-title reveal wrap">
+      <p class="eyebrow">Performance</p>
+      <h2 class="headline">Measured<br>on the board.</h2>
+      <p class="sub">Each figure comes with the conditions it was measured under.</p>
+    </div>
+    <div class="wide">
+      <div class="perf-grid n4">
+        <div class="pt reveal" style="--d:0.00s"><div class="k">Display rate</div><div class="v grad"><span class="cu">60</span> FPS</div><p class="c">HDMI 2.1 in and out at 1080p60, every frame inferred once</p></div>
+        <div class="pt reveal" style="--d:0.08s"><div class="k">Inference</div><div class="v grad">6.6–8.7 ms</div><p class="c">input preparation, NPU and decode, YOLOv8s at 768×576</p></div>
+        <div class="pt reveal" style="--d:0.16s"><div class="k">NPU execution</div><div class="v grad">3.7–5.3 ms</div><p class="c">same model</p></div>
+        <div class="pt reveal" style="--d:0.00s"><div class="k">Control loop</div><div class="v grad"><span class="cu">60</span> Hz</div><p class="c">flight commands to the simulator over UDP</p></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- DEVELOPMENT -->
+  <section id="development" class="dark-sec">
+    <div class="sec-title reveal wrap">
+      <p class="eyebrow">Development</p>
+      <h2 class="headline">How we<br>built it.</h2>
+    </div>
+    <div class="wide">
+      <p class="dev-text reveal">The system has three layers. The hardware platform has HDMI 2.1 receive and transmit paths with the NPU linked in, built with Vivado, Vitis and PetaLinux 2025.2. On top of it runs a Linux image with the Vitis AI 6.1 runtime and a C++ application on the Arm cores. The detector is trained in PyTorch on a PC, then Vitis AI quantizes and compiles it into an NPU snapshot that the application loads at start-up. The simulator is a Three.js town that renders the AI drone's camera and flies it with the commands from the board.</p>
+      <p class="solved-h reveal">A few problems were solved along the way</p>
+      <div class="solved">
+        <div class="reveal" style="--d:0.00s"><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11"/><path d="M8.5 13.5l3 3 6-7"/></svg><p>Reading the NPU's raw outputs and decoding them in C++ keeps the display at 60 FPS. The generic post-processing path gives the same boxes at about 40 FPS.</p></div>
+        <div class="reveal" style="--d:0.08s"><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11"/><path d="M8.5 13.5l3 3 6-7"/></svg><p>Moving the scaling step to the Arm NEON vector unit cut it from 5.6 ms to 3.2 ms per frame.</p></div>
+        <div class="reveal" style="--d:0.00s"><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11"/><path d="M8.5 13.5l3 3 6-7"/></svg><p>Velocity prediction in the tracker cut the share of boxes left behind in a fast pan from 63 % to 23 %.</p></div>
+        <div class="reveal" style="--d:0.08s"><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11"/><path d="M8.5 13.5l3 3 6-7"/></svg><p>The capture stage checks every frame for RGB or YCbCr, so a source that switches colour mode no longer turns the picture green.</p></div>
+      </div>
+      <div class="next-call reveal"><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11"/><path d="M9 13h8M13.5 9l4 4-4 4"/></svg><div><div class="k">Next</div><p>Crop, scaling and colour conversion will move from the Arm cores into a programmable logic kernel, which makes higher-quality scaling possible at 60 FPS.</p></div></div>
+    </div>
+  </section>
+
+  <!-- CAPABILITIES USED -->
+  <section id="capabilities-used">
+    <div class="sec-title reveal wrap">
+      <p class="eyebrow">Capabilities</p>
+      <h2 class="headline">What this system<br>puts to work.</h2>
+    </div>
+    <div class="wide">
+      <div class="caps">
+        <a class="cap reveal" style="--d:0.00s" href="../capabilities.html#ai-on-the-npu-and-dpu"><h3>AI on the NPU and DPU</h3><p>Vitis AI 6.1 snapshots and 2.5 xmodels, INT8 and mixed INT8 + BF16 quantization, several models sharing one accelerator.</p><span class="go">In 5 of 6 systems</span></a>
+        <a class="cap reveal" style="--d:0.08s" href="../capabilities.html#model-training"><h3>Model training</h3><p>Custom YOLOv8 for aerial and defence targets, and person detectors trained from street level up to drone altitude.</p><span class="go">In 2 of 6 systems</span></a>
+        <a class="cap reveal" style="--d:0.16s" href="../capabilities.html#fpga-platform-design"><h3>FPGA platform design</h3><p>Vivado block designs, extensible Vitis platforms, clocking, NoC and DDR planning, timing closure at 450–500 MHz.</p><span class="go">In 4 of 6 systems</span></a>
+        <a class="cap reveal" style="--d:0.00s" href="../capabilities.html#high-speed-video-io"><h3>High-speed video I/O</h3><p>HDMI 2.1 in and out, MIPI CSI-2 at 2.5 Gb/s per lane, GMSL2 deserializers and frame buffers.</p><span class="go">In 3 of 6 systems</span></a>
+        <a class="cap reveal" style="--d:0.08s" href="../capabilities.html#embedded-linux"><h3>Embedded Linux</h3><p>PetaLinux from scratch, device trees, Yocto layers, V4L2 subdevice drivers and media-driver patches.</p><span class="go">In 2 of 6 systems</span></a>
+        <a class="cap reveal" style="--d:0.16s" href="../capabilities.html#cpu-and-gpu-optimisation"><h3>CPU and GPU optimisation</h3><p>Zero-copy dma-buf pipelines, Mali-400 GLES pre-processing, NEON and fast C++ output decoding.</p><span class="go">In 3 of 6 systems</span></a>
+        <a class="cap reveal" style="--d:0.00s" href="../capabilities.html#sensor-simulation"><h3>Sensor simulation</h3><p>A drone-camera scene simulation that produces repeatable footage of the target classes, fed to the board over HDMI.</p><span class="go">In 1 of 6 systems</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- SPECS -->
+  <section id="specs" class="alt">
+    <div class="sec-title reveal wrap">
+      <p class="eyebrow">Specifications</p>
+      <h2 class="headline">The details.</h2>
+    </div>
+    <div class="wide">
+      <div class="spec-grid">
+        <div class="reveal">
+          <table class="spec"><tbody>
+            <tr><td>Use cases</td><td>Vision-based drone pursuit and evasion, ADAS perception testing</td></tr>
+            <tr><td>Platform</td><td>VEK280 evaluation board, Versal AI Edge VE2802</td></tr>
+            <tr><td>Compute</td><td>AI Engine NPU (304 AI Engines at 450 MHz), 2× Arm Cortex-A72, PL for video I/O</td></tr>
+            <tr><td>Models and algorithms</td><td>YOLOv8s at 768×576 in INT8 + BF16 (13 classes), tracker with velocity prediction, chase and escape control law</td></tr>
+            <tr><td>Inputs</td><td>HDMI 2.1 with the simulated drone camera at 1080p60; optional GNSS, IMU and airspeed</td></tr>
+            <tr><td>Outputs</td><td>HDMI 2.1 AI view at 1080p; flight commands over Ethernet (UDP, 60 Hz)</td></tr>
+            <tr><td>Software and tools</td><td>Vitis AI 6.1, Vivado, Vitis and PetaLinux 2025.2, C++ application, Three.js simulator</td></tr>
+          </tbody></table>
+        </div>
+        <div class="bench reveal" style="--d:.1s">
+          <h3>On the bench</h3>
+          <ul>
+            <li>VEK280 evaluation board, which runs capture, inference, tracking and control</li>
+            <li>Simulator PC, which renders the town and both drones and sends the AI drone's camera over HDMI 2.1</li>
+            <li>Gamepad for the human pilot</li>
+            <li>Two monitors, one for the pilot's view and one for the AI view from the board</li>
+            <li>Ethernet link for the flight commands</li>
+          </ul>
+        </div>
+      </div>
+      <div class="res reveal">
+        <h3>Resources</h3>
+        <ul>
+          <li><a href="https://www.amd.com/en/products/adaptive-socs-and-fpgas/evaluation-boards/vek280.html" target="_blank" rel="noopener">VEK280 evaluation board</a><br>Board overview and documentation</li>
+          <li><a href="https://www.amd.com/en/products/adaptive-socs-and-fpgas/versal/ai-edge-series.html" target="_blank" rel="noopener">Versal AI Edge series</a><br>The device family</li>
+          <li><a href="https://docs.amd.com/r/en-US/am020-versal-aie-ml" target="_blank" rel="noopener">AI Engine-ML architecture manual (AM020)</a><br>How the AI Engines work</li>
+          <li><a href="https://vitisai.docs.amd.com/" target="_blank" rel="noopener">Vitis AI documentation</a><br>From a trained model to the NPU</li>
+          <li><a href="https://docs.ultralytics.com/models/yolov8/" target="_blank" rel="noopener">YOLOv8</a><br>The detector family</li>
+          <li><a href="https://threejs.org/" target="_blank" rel="noopener">three.js</a><br>The 3D engine behind the simulator</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- PREVIOUS / NEXT -->
+  <section style="padding:90px 0 40px">
+    <div class="wide">
+      <div class="pn">
+        <a class="reveal" data-tint="a" href="pcie-accelerator-switching.html"><span class="dir">‹ Previous system</span><h3>One PCIe Card, Many Accelerators</h3><div class="v grad">3.2 s</div></a>
+        <a class="nx reveal" style="--d:.08s" data-tint="c" href="air-to-ground-surveillance.html"><span class="dir">Next system ›</span><h3>Air-to-Ground Surveillance</h3><div class="v grad">4 × GMSL2</div></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-band">
+    <div class="wrap reveal">
+      <p class="eyebrow">Get in touch</p>
+      <h2 class="headline">Want this on<br>your sensors?</h2>
+      <p class="sub">Tell us your sensor, your targets and your limits. We will tell you how close this design is to what you need.</p>
+      <div class="ctas">
+        <a class="pill" href="../index.html#contact">Talk to our engineers</a>
+        <a class="more" href="../index.html#systems">See all systems</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wide">
+    <div class="fb"><img src="../assets/logo-empa.svg" alt="Empa Electronics"><span>Tiremo Vision · Edge AI on AMD adaptive SoCs</span></div>
+    <div>Figures measured on our boards or taken from post-route reports. Product names are trademarks of their respective owners.</div>
+  </div>
+</footer>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

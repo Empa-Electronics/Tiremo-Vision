@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Camera Person Tracker · Tiremo Vision</title>
+<meta name="description" content="Every person keeps a stable ID through crossings, occlusion and leaving the view.">
+<script>document.documentElement.classList.add("js")</script>
+<link rel="icon" href="../assets/logo-tiremo-vision-light.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body class="page-sub" data-tint="d">
+<a class="skip" href="#overview">Skip to content</a>
+<header class="gnav">
+  <div class="wide">
+    <a class="brand" href="../index.html" aria-label="Tiremo Vision home">
+      <img class="empa" src="../assets/logo-empa.svg" alt="Empa Electronics">
+      <span class="bar" aria-hidden="true"></span>
+      <span class="tv-wrap"><img class="tv" src="../assets/logo-tiremo-vision-light.svg" alt="Tiremo Vision"></span>
+    </a>
+    <nav aria-label="Site">
+      <a href="../index.html#systems" aria-current="page">Systems</a>
+      <a href="../capabilities.html">Capabilities</a>
+      <a href="../index.html#platforms">Platforms</a>
+      <a href="../index.html#process">How we work</a>
+    </nav>
+    <a class="pill sm" href="../index.html#contact">Contact us</a>
+  </div>
+</header>
+<div class="lnav">
+  <div class="wide">
+    <a class="lt" href="#top">Smart Camera Person Tracker</a>
+    <nav aria-label="On this page">
+      <a href="#overview">Overview</a>
+      <a href="#how">How it works</a>
+      <a href="#performance">Performance</a>
+      <a href="#development">Development</a>
+      <a href="#specs">Specs</a>
+    </nav>
+    <a class="pill sm ghost" href="../index.html#contact">Talk to us</a>
+  </div>
+</div>
+
+<main id="top">
+  <!-- HERO -->
+  <div class="sys-hero" data-tint="d">
+    <div class="wrap">
+      <a class="crumb rv" href="../index.html#systems">‹ All systems</a>
+      <p class="eyebrow rv">Kria KV260</p>
+      <h1 class="display rv">Smart Camera Person Tracker</h1>
+      <p class="sub rv">Every person keeps a stable ID through crossings, occlusion and leaving the view.</p>
+      <div class="chips rv"><span>DPU + GPU + VCU</span><span>RefineDet + ReID</span><span>Tactical HUD</span></div>
+    </div>
+    <div class="wrap">
+      <div class="hero-metric rv in-view">
+        <div class="v grad"><span class="cu">120</span> s</div>
+        <div class="lb"><div class="l">ID memory through occlusion and re-entry</div><div class="m">Security · Retail analytics · Site monitoring</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OVERVIEW -->
+  <section id="overview" style="padding-top:40px">
+    <div class="wrap">
+      <p class="lit-p" data-lit>A Kria KV260 with a MIPI camera finds people, gives each one a number and keeps that number as they move, cross paths, or leave the view and come back. RefineDet detects people on the DPU, and a ReID network describes how each person looks, so the tracker can tell people apart. A tactical HUD is drawn straight into the live video on DisplayPort, and the same video can go out as an H.264 RTSP stream from the hardware video encoder. The programmable logic is AMD's Smart Camera design, used unchanged, so all of the work is in the application.</p>
+      <div class="hls">
+        <div class="hl-card reveal" style="--d:0.00s"><span class="n">1</span><p>IDs hold when people cross or are briefly hidden, and a person who returns within 120 s gets their old ID back.</p></div>
+        <div class="hl-card reveal" style="--d:0.08s"><span class="n">2</span><p>The video stays at camera rate whatever the detection rate, because each camera buffer goes to the display without a copy.</p></div>
+        <div class="hl-card reveal" style="--d:0.00s"><span class="n">3</span><p>ReID runs only where it changes a decision, so DPU time stays close to that of the detector alone.</p></div>
+        <div class="hl-card reveal" style="--d:0.08s"><span class="n">4</span><p>No hardware build is needed. The application runs on the stock Smart Camera platform under Ubuntu.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section id="how" class="alt">
+    <div class="sec-title reveal wrap">
+      <p class="eyebrow">How it works</p>
+      <h2 class="headline">From the sensor<br>to the result.</h2>
+      <p class="sub">Every block below runs on the board. Follow one frame through the system.</p>
+    </div>
+    <div class="wide">
+      <figure class="diagram-card reveal" style="margin:0">
+        <img src="../assets/diagrams/d.svg" alt="The AR1335 camera module feeds the MIPI CSI-2 receiver in the PL of the KV260. The DPU runs RefineDet and ReID, the Arm cores and GPU track and draw the HUD, and the result goes to DisplayPort and, through the VCU, to an RTSP client." loading="lazy">
+      </figure>
+    </div>
+    <div class="wrap">
+      <div class="pipe">
+        <span class="fill" aria-hidden="true"></span>
+        <ol>
+          <li><span class="n" aria-hidden="true">1</span><p>The AP1302 ISP on the camera module sends NV12 frames over MIPI CSI-2, and the Smart Camera design in the programmable logic writes them to DDR.</p></li>
+          <li><span class="n" aria-hidden="true">2</span><p>The Mali-400 GPU reads the frame in place and renders a 480×360 network input, which keeps the copy and colour conversion off the Arm cores.</p></li>
+          <li><span class="n" aria-hidden="true">3</span><p>The DPU runs RefineDet on the frame, and ReID only on the people where the tracker needs it: new people, overlaps and a periodic refresh.</p></li>
+          <li><span class="n" aria-hidden="true">4</span><p>The tracker on the Arm cores matches people across frames with a Kalman filter, Hungarian matching and the ReID gallery.</p></li>
+          <li><span class="n" aria-hidden="true">5</span><p>The HUD is drawn into the same camera buffer that DisplayPort shows, and the VCU encodes it to H.264 for the RTSP stream.</p></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- PERFORMANCE -->
+  <section id="performance">
+    <div class="sec-title reveal wrap">
+      <p class="eyebrow">Performance</p>
+      <h2 class="headline">Measured<br>on the board.</h2>
+      <p class="sub">Each figure comes with the conditions it was measured under.</p>
+    </div>
+    <div class="wide">
+      <div class="perf-grid n5">
+        <div class="pt reveal" style="--d:0.00s"><div class="k">Video rate</div><div class="v grad"><span class="cu">30</span> FPS</div><p class="c">monitor's native mode, no frame copy</p></div>
+        <div class="pt reveal" style="--d:0.08s"><div class="k">GPU pre-processing</div><div class="v grad long">−20 ms / frame</div><p class="c">against CPU copy, resize and colour conversion at 1440p</p></div>
+        <div class="pt reveal" style="--d:0.16s"><div class="k">ReID distance, same person</div><div class="v grad">0.05–0.35</div><p class="c">up to ~0.5 with a large change in pose or light</p></div>
+        <div class="pt reveal" style="--d:0.00s"><div class="k">ReID distance, different people</div><div class="v grad">0.65–0.85</div><p class="c">same camera and scene</p></div>
+        <div class="pt reveal" style="--d:0.08s"><div class="k">ID memory</div><div class="v grad"><span class="cu">120</span> s</div><p class="c">gallery of lost tracks, 10 appearance features each</p></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- DEVELOPMENT -->
+  <section id="development" class="dark-sec">
+    <div class="sec-title reveal wrap">
+      <p class="eyebrow">Development</p>
+      <h2 class="headline">How we<br>built it.</h2>
+    </div>
+    <div class="wide">
+      <p class="dev-text reveal">The application is written in C++17 on top of the stock Smart Camera platform, after a first Python prototype that decoded RefineDet directly on the Vitis AI runtime. GStreamer runs the camera and display path, a worker thread runs detection, ReID and the tracker beside it, and an in-process RTSP server publishes the stream. The same tracking pipeline also runs offline on MOT16 sequences, which made it possible to compare tracker settings with standard metrics.</p>
+      <p class="solved-h reveal">A few problems were solved along the way</p>
+      <div class="solved">
+        <div class="reveal" style="--d:0.00s"><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11"/><path d="M8.5 13.5l3 3 6-7"/></svg><p>Copying frames out of uncached camera memory held the display to about 20 FPS at 1440p. Capturing straight into display buffers removed the copy.</p></div>
+        <div class="reveal" style="--d:0.08s"><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11"/><path d="M8.5 13.5l3 3 6-7"/></svg><p>Pre-processing on the CPU cost about 20 ms per frame. The Mali-400 now does it and renders into a buffer that is read twice as fast as with glReadPixels.</p></div>
+        <div class="reveal" style="--d:0.00s"><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11"/><path d="M8.5 13.5l3 3 6-7"/></svg><p>The Vitis AI Library reads the detection threshold from the model file and has no setter. A copy of the model with a low floor lets the application change the threshold live.</p></div>
+        <div class="reveal" style="--d:0.08s"><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11"/><path d="M8.5 13.5l3 3 6-7"/></svg><p>The video encoder crashed when it was created and destroyed for each RTSP session. It now stays in the main pipeline behind a valve.</p></div>
+      </div>
+      <div class="next-call reveal"><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11"/><path d="M9 13h8M13.5 9l4 4-4 4"/></svg><div><div class="k">Next</div><p>The ReID distances will be tuned on more cameras and scenes.</p></div></div>
+    </div>
+  </section>
+
+  <!-- CAPABILITIES USED -->
+  <section id="capabilities-used">
+    <div class="sec-title reveal wrap">
+      <p class="eyebrow">Capabilities</p>
+      <h2 class="headline">What this system<br>puts to work.</h2>
+    </div>
+    <div class="wide">
+      <div class="caps">
+        <a class="cap reveal" style="--d:0.00s" href="../capabilities.html#ai-on-the-npu-and-dpu"><h3>AI on the NPU and DPU</h3><p>Vitis AI 6.1 snapshots and 2.5 xmodels, INT8 and mixed INT8 + BF16 quantization, several models sharing one accelerator.</p><span class="go">In 5 of 6 systems</span></a>
+        <a class="cap reveal" style="--d:0.08s" href="../capabilities.html#high-speed-video-io"><h3>High-speed video I/O</h3><p>HDMI 2.1 in and out, MIPI CSI-2 at 2.5 Gb/s per lane, GMSL2 deserializers and frame buffers.</p><span class="go">In 3 of 6 systems</span></a>
+        <a class="cap reveal" style="--d:0.16s" href="../capabilities.html#cpu-and-gpu-optimisation"><h3>CPU and GPU optimisation</h3><p>Zero-copy dma-buf pipelines, Mali-400 GLES pre-processing, NEON and fast C++ output decoding.</p><span class="go">In 3 of 6 systems</span></a>
+        <a class="cap reveal" style="--d:0.00s" href="../capabilities.html#tracking-and-analytics"><h3>Tracking and analytics</h3><p>Kalman and Hungarian multi-object tracking, ByteTrack, appearance ReID and KCF visual tracking.</p><span class="go">In 2 of 6 systems</span></a>
+        <a class="cap reveal" style="--d:0.08s" href="../capabilities.html#video-streaming"><h3>Video streaming</h3><p>GStreamer pipelines, VCU H.264 and x264 encoding, and in-process RTSP servers.</p><span class="go">In 2 of 6 systems</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- SPECS -->
+  <section id="specs" class="alt">
+    <div class="sec-title reveal wrap">
+      <p class="eyebrow">Specifications</p>
+      <h2 class="headline">The details.</h2>
+    </div>
+    <div class="wide">
+      <div class="spec-grid">
+        <div class="reveal">
+          <table class="spec"><tbody>
+            <tr><td>Use cases</td><td>Multi-person tracking, people counting, following an operator-selected person, live video monitoring</td></tr>
+            <tr><td>Platform</td><td>Kria KV260 Vision AI Starter Kit, Zynq UltraScale+ K26 SOM</td></tr>
+            <tr><td>Compute</td><td>DPU B3136 (INT8), 4× Arm Cortex-A53, Mali-400 GPU, VCU video encoder</td></tr>
+            <tr><td>Models and algorithms</td><td>RefineDet (pruned, 480×360), ResNet-18 ReID, Kalman filter, Hungarian matching, ByteTrack, ReID gallery</td></tr>
+            <tr><td>Inputs</td><td>AR1335 sensor with AP1302 ISP, MIPI CSI-2 4 lanes, NV12</td></tr>
+            <tr><td>Outputs</td><td>DisplayPort with the HUD, H.264 RTSP stream (MJPEG at 720p as a fallback)</td></tr>
+            <tr><td>Software and tools</td><td>Ubuntu 22.04 for Kria, Vitis AI Library, GStreamer 1.18, OpenCV 4.5, C++17</td></tr>
+          </tbody></table>
+        </div>
+        <div class="bench reveal" style="--d:.1s">
+          <h3>On the bench</h3>
+          <ul>
+            <li>Kria KV260 with the kv260-smartcam platform loaded, which runs the full pipeline</li>
+            <li>AR1335 MIPI camera module on the IAS0 connector, for the live input</li>
+            <li>DisplayPort monitor, for the HUD</li>
+            <li>Laptop on the network with VLC or ffplay, for the RTSP stream</li>
+          </ul>
+        </div>
+      </div>
+      <div class="res reveal">
+        <h3>Resources</h3>
+        <ul>
+          <li><a href="https://www.amd.com/en/products/system-on-modules/kria/k26/kv260-vision-starter-kit.html" target="_blank" rel="noopener">Kria KV260 Vision AI Starter Kit</a><br>Board overview and documentation</li>
+          <li><a href="https://xilinx.github.io/kria-apps-docs/kv260/2022.1/build/html/docs/smartcamera/smartcamera_landing.html" target="_blank" rel="noopener">Kria Smart Camera application</a><br>The platform this demo runs on</li>
+          <li><a href="https://vitisai.docs.amd.com/" target="_blank" rel="noopener">Vitis AI documentation</a><br>From a trained model to the DPU</li>
+          <li><a href="https://motchallenge.net/" target="_blank" rel="noopener">MOT Challenge</a><br>The benchmark used to evaluate the tracker</li>
+          <li><a href="https://gstreamer.freedesktop.org/documentation/gst-rtsp-server/" target="_blank" rel="noopener">GStreamer RTSP server</a><br>The streaming library</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- PREVIOUS / NEXT -->
+  <section style="padding:90px 0 40px">
+    <div class="wide">
+      <div class="pn">
+        <a class="reveal" data-tint="c" href="air-to-ground-surveillance.html"><span class="dir">‹ Previous system</span><h3>Air-to-Ground Surveillance</h3><div class="v grad">4 × GMSL2</div></a>
+        <a class="nx reveal" style="--d:.08s" data-tint="e" href="lidar-person-detection.html"><span class="dir">Next system ›</span><h3>Lidar Person Detection</h3><div class="v grad">0.174 ms</div></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-band">
+    <div class="wrap reveal">
+      <p class="eyebrow">Get in touch</p>
+      <h2 class="headline">Want this on<br>your sensors?</h2>
+      <p class="sub">Tell us your sensor, your targets and your limits. We will tell you how close this design is to what you need.</p>
+      <div class="ctas">
+        <a class="pill" href="../index.html#contact">Talk to our engineers</a>
+        <a class="more" href="../index.html#systems">See all systems</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wide">
+    <div class="fb"><img src="../assets/logo-empa.svg" alt="Empa Electronics"><span>Tiremo Vision · Edge AI on AMD adaptive SoCs</span></div>
+    <div>Figures measured on our boards or taken from post-route reports. Product names are trademarks of their respective owners.</div>
+  </div>
+</footer>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

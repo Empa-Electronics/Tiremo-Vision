@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Air-to-Ground Surveillance · Tiremo Vision</title>
+<meta name="description" content="Four drone cameras, one person detector on the NPU and two live video outputs.">
+<script>document.documentElement.classList.add("js")</script>
+<link rel="icon" href="../assets/logo-tiremo-vision-light.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body class="page-sub" data-tint="c">
+<a class="skip" href="#overview">Skip to content</a>
+<header class="gnav">
+  <div class="wide">
+    <a class="brand" href="../index.html" aria-label="Tiremo Vision home">
+      <img class="empa" src="../assets/logo-empa.svg" alt="Empa Electronics">
+      <span class="bar" aria-hidden="true"></span>
+      <span class="tv-wrap"><img class="tv" src="../assets/logo-tiremo-vision-light.svg" alt="Tiremo Vision"></span>
+    </a>
+    <nav aria-label="Site">
+      <a href="../index.html#systems" aria-current="page">Systems</a>
+      <a href="../capabilities.html">Capabilities</a>
+      <a href="../index.html#platforms">Platforms</a>
+      <a href="../index.html#process">How we work</a>
+    </nav>
+    <a class="pill sm" href="../index.html#contact">Contact us</a>
+  </div>
+</header>
+<div class="lnav">
+  <div class="wide">
+    <a class="lt" href="#top">Air-to-Ground Surveillance</a>
+    <nav aria-label="On this page">
+      <a href="#overview">Overview</a>
+      <a href="#how">How it works</a>
+      <a href="#performance">Performance</a>
+      <a href="#development">Development</a>
+      <a href="#specs">Specs</a>
+    </nav>
+    <a class="pill sm ghost" href="../index.html#contact">Talk to us</a>
+  </div>
+</div>
+
+<main id="top">
+  <!-- HERO -->
+  <div class="sys-hero" data-tint="c">
+    <div class="wrap">
+      <a class="crumb rv" href="../index.html#systems">‹ All systems</a>
+      <p class="eyebrow rv">Zynq UltraScale+ ZU7EV · ALINX Z7-A</p>
+      <h1 class="display rv">Air-to-Ground Surveillance</h1>
+      <p class="sub rv">Four drone cameras, one person detector on the NPU and two live video outputs.</p>
+      <div class="chips rv"><span>NPU + Arm + GPU</span><span>YOLOv8s INT8</span><span>RTSP</span></div>
+    </div>
+    <div class="wrap">
+      <div class="hero-metric rv in-view">
+        <div class="v grad">4 × GMSL2</div>
+        <div class="lb"><div class="l">cameras into one detector, 100 % on the NPU</div><div class="m">Defence · Security · UAV operations</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OVERVIEW -->
+  <section id="overview" style="padding-top:40px">
+    <div class="wrap">
+      <p class="lit-p" data-lit>Four GMSL2 cameras on a drone look at the ground below and stream into a single Zynq UltraScale+ ZU7EV over one 4-lane CSI-2 link. A YOLOv8s person detector runs entirely on the Vitis AI NPU in INT8. The results go out on DisplayPort and as a live H.264 RTSP stream, with every box drawn on the frame it was found in. One compact board handles capture, AI and streaming for airborne surveillance.</p>
+      <div class="hls">
+        <div class="hl-card reveal" style="--d:0.00s"><span class="n">1</span><p>A MAX96712 deserializer brings four GMSL2 cameras onto a single CSI-2 link.</p></div>
+        <div class="hl-card reveal" style="--d:0.08s"><span class="n">2</span><p>All 8.56 GMAC of YOLOv8s run on the NPU in INT8, with no fallback to the Arm cores.</p></div>
+        <div class="hl-card reveal" style="--d:0.00s"><span class="n">3</span><p>The detector was trained on about 29,000 person images, from street level up to drone altitude.</p></div>
+        <div class="hl-card reveal" style="--d:0.08s"><span class="n">4</span><p>Every box is drawn on its own frame, on DisplayPort and in the RTSP stream.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section id="how" class="alt">
+    <div class="sec-title reveal wrap">
+      <p class="eyebrow">How it works</p>
+      <h2 class="headline">From the sensor<br>to the result.</h2>
+      <p class="sub">Every block below runs on the board. Follow one frame through the system.</p>
+    </div>
+    <div class="wide">
+      <figure class="diagram-card reveal" style="margin:0">
+        <img src="../assets/diagrams/c.svg" alt="Four GMSL2 cameras reach the ZU7EV through a MAX96712 over one CSI-2 link. The PL converts and splits the streams into DDR, the Vitis AI NPU runs YOLOv8s, and the Arm cores and GPU send the results to DisplayPort and an RTSP stream." loading="lazy">
+      </figure>
+    </div>
+    <div class="wrap">
+      <div class="pipe">
+        <span class="fill" aria-hidden="true"></span>
+        <ol>
+          <li><span class="n" aria-hidden="true">1</span><p>The four cameras feed the MAX96712, which sends all of them over one 4-lane CSI-2 link.</p></li>
+          <li><span class="n" aria-hidden="true">2</span><p>The CSI-2 receiver in the programmable logic converts YUV to RGB and writes one frame buffer per camera to DDR, with no load on the CPU.</p></li>
+          <li><span class="n" aria-hidden="true">3</span><p>The Mali-400 GPU letterboxes each frame to 640×384 and converts it to INT8, which keeps pixel work off the Arm cores.</p></li>
+          <li><span class="n" aria-hidden="true">4</span><p>The NPU runs YOLOv8s to find people. One run covers all four cameras as a quad view.</p></li>
+          <li><span class="n" aria-hidden="true">5</span><p>The Arm cores decode the boxes, filter them with NMS and match each one to its own frame.</p></li>
+          <li><span class="n" aria-hidden="true">6</span><p>The Arm cores and the GPU draw the overlay and send the result to DisplayPort at 1080p and as H.264 RTSP at 720p.</p></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- PERFORMANCE -->
+  <section id="performance">
+    <div class="sec-title reveal wrap">
+      <p class="eyebrow">Performance</p>
+      <h2 class="headline">Measured<br>on the board.</h2>
+      <p class="sub">Each figure comes with the conditions it was measured under.</p>
+    </div>
+    <div class="wide">
+      <div class="perf-grid n3">
+        <div class="pt reveal" style="--d:0.00s"><div class="k">Model on the NPU</div><div class="v grad long">100 % of 8.56 GMAC</div><p class="c">Vitis AI 6.1 compile, INT8, 640×384</p></div>
+        <div class="pt reveal" style="--d:0.08s"><div class="k">Cameras per inference run</div><div class="v grad"><span class="cu">4</span></div><p class="c">quad view of all four cameras</p></div>
+        <div class="pt reveal" style="--d:0.16s"><div class="k">Outputs</div><div class="v grad long">DP 1080p · RTSP 720p</div><p class="c">live, H.264</p></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- DEVELOPMENT -->
+  <section id="development" class="dark-sec">
+    <div class="sec-title reveal wrap">
+      <p class="eyebrow">Development</p>
+      <h2 class="headline">How we<br>built it.</h2>
+    </div>
+    <div class="wide">
+      <p class="dev-text reveal">The camera pipeline in the programmable logic receives the four cameras over one CSI-2 link, converts their colour and writes one frame buffer per camera. YOLOv8s was trained on about 29,000 person images, then quantized to INT8 and compiled with Vitis AI 6.1 so that the whole network runs on the NPU. A single-class model keeps the detection head light. The capture application on the Arm cores connects capture, inference, frame sync and both outputs, and a GStreamer RTSP server publishes the stream.</p>
+      <p class="solved-h reveal">A few points shaped the design</p>
+      <div class="solved">
+        <div class="reveal" style="--d:0.00s"><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11"/><path d="M8.5 13.5l3 3 6-7"/></svg><p>The network is compiled so that every operation maps to the NPU. A layer the NPU could not run would fall back to the Arm cores, with a round trip through DDR.</p></div>
+        <div class="reveal" style="--d:0.08s"><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11"/><path d="M8.5 13.5l3 3 6-7"/></svg><p>Detections travel with their source frame, so each box always matches the picture on both outputs.</p></div>
+        <div class="reveal" style="--d:0.00s"><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11"/><path d="M8.5 13.5l3 3 6-7"/></svg><p>Letterboxing and INT8 conversion run on the Mali-400 GPU, which leaves the Arm cores free for decoding and streaming.</p></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- CAPABILITIES USED -->
+  <section id="capabilities-used">
+    <div class="sec-title reveal wrap">
+      <p class="eyebrow">Capabilities</p>
+      <h2 class="headline">What this system<br>puts to work.</h2>
+    </div>
+    <div class="wide">
+      <div class="caps">
+        <a class="cap reveal" style="--d:0.00s" href="../capabilities.html#ai-on-the-npu-and-dpu"><h3>AI on the NPU and DPU</h3><p>Vitis AI 6.1 snapshots and 2.5 xmodels, INT8 and mixed INT8 + BF16 quantization, several models sharing one accelerator.</p><span class="go">In 5 of 6 systems</span></a>
+        <a class="cap reveal" style="--d:0.08s" href="../capabilities.html#model-training"><h3>Model training</h3><p>Custom YOLOv8 for aerial and defence targets, and person detectors trained from street level up to drone altitude.</p><span class="go">In 2 of 6 systems</span></a>
+        <a class="cap reveal" style="--d:0.16s" href="../capabilities.html#fpga-platform-design"><h3>FPGA platform design</h3><p>Vivado block designs, extensible Vitis platforms, clocking, NoC and DDR planning, timing closure at 450–500 MHz.</p><span class="go">In 4 of 6 systems</span></a>
+        <a class="cap reveal" style="--d:0.00s" href="../capabilities.html#high-speed-video-io"><h3>High-speed video I/O</h3><p>HDMI 2.1 in and out, MIPI CSI-2 at 2.5 Gb/s per lane, GMSL2 deserializers and frame buffers.</p><span class="go">In 3 of 6 systems</span></a>
+        <a class="cap reveal" style="--d:0.08s" href="../capabilities.html#custom-pl-accelerators"><h3>Custom PL accelerators</h3><p>HLS kernels for corner detection, BRIEF, RANSAC with Kalman, warping, KCF with FFT and lidar point filtering.</p><span class="go">In 3 of 6 systems</span></a>
+        <a class="cap reveal" style="--d:0.16s" href="../capabilities.html#embedded-linux"><h3>Embedded Linux</h3><p>PetaLinux from scratch, device trees, Yocto layers, V4L2 subdevice drivers and media-driver patches.</p><span class="go">In 2 of 6 systems</span></a>
+        <a class="cap reveal" style="--d:0.00s" href="../capabilities.html#cpu-and-gpu-optimisation"><h3>CPU and GPU optimisation</h3><p>Zero-copy dma-buf pipelines, Mali-400 GLES pre-processing, NEON and fast C++ output decoding.</p><span class="go">In 3 of 6 systems</span></a>
+        <a class="cap reveal" style="--d:0.08s" href="../capabilities.html#video-streaming"><h3>Video streaming</h3><p>GStreamer pipelines, VCU H.264 and x264 encoding, and in-process RTSP servers.</p><span class="go">In 2 of 6 systems</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- SPECS -->
+  <section id="specs" class="alt">
+    <div class="sec-title reveal wrap">
+      <p class="eyebrow">Specifications</p>
+      <h2 class="headline">The details.</h2>
+    </div>
+    <div class="wide">
+      <div class="spec-grid">
+        <div class="reveal">
+          <table class="spec"><tbody>
+            <tr><td>Use cases</td><td>Air-to-ground person detection, live RTSP surveillance feed</td></tr>
+            <tr><td>Platform</td><td>ALINX Z7-A board, Zynq UltraScale+ ZU7EV</td></tr>
+            <tr><td>Compute</td><td>Vitis AI NPU in the PL, 4× Arm Cortex-A53, Mali-400 GPU</td></tr>
+            <tr><td>Models and algorithms</td><td>YOLOv8s person detector (1 class) at 640×384 in INT8, 8.56 GMAC per inference</td></tr>
+            <tr><td>Inputs</td><td>4× GMSL2 cameras (one 4K, three 1920×1280) via MAX96712, MIPI CSI-2 4 lanes at 2.5 Gbps</td></tr>
+            <tr><td>Outputs</td><td>DisplayPort at 1080p, H.264 RTSP stream at 720p</td></tr>
+            <tr><td>Software and tools</td><td>Vitis AI 6.1, GStreamer RTSP server</td></tr>
+          </tbody></table>
+        </div>
+        <div class="bench reveal" style="--d:.1s">
+          <h3>On the bench</h3>
+          <ul>
+            <li>ALINX Z7-A board, which runs the full pipeline</li>
+            <li>Four GMSL2 cameras mounted on the drone and looking down, one 4K and three 1920×1280</li>
+            <li>MAX96712 deserializer, which combines the four cameras onto one CSI-2 link</li>
+            <li>Monitor on DisplayPort at 1080p</li>
+            <li>PC with VLC or GStreamer as the RTSP viewer</li>
+          </ul>
+        </div>
+      </div>
+      <div class="res reveal">
+        <h3>Resources</h3>
+        <ul>
+          <li><a href="https://www.amd.com/en/products/adaptive-socs-and-fpgas/soc/zynq-ultrascale-plus-mpsoc.html" target="_blank" rel="noopener">Zynq UltraScale+ MPSoC</a><br>The device family</li>
+          <li><a href="https://docs.amd.com/r/en-US/pg232-mipi-csi2-rx" target="_blank" rel="noopener">MIPI CSI-2 Receiver Subsystem (PG232)</a><br>The camera input IP</li>
+          <li><a href="https://www.analog.com/en/products/max96712.html" target="_blank" rel="noopener">MAX96712</a><br>The quad GMSL2 deserializer</li>
+          <li><a href="https://vitisai.docs.amd.com/" target="_blank" rel="noopener">Vitis AI documentation</a><br>From a trained model to the NPU</li>
+          <li><a href="https://docs.ultralytics.com/models/yolov8/" target="_blank" rel="noopener">YOLOv8</a><br>The detector family</li>
+          <li><a href="https://gstreamer.freedesktop.org/documentation/gst-rtsp-server/" target="_blank" rel="noopener">GStreamer RTSP server</a><br>The streaming library</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- PREVIOUS / NEXT -->
+  <section style="padding:90px 0 40px">
+    <div class="wide">
+      <div class="pn">
+        <a class="reveal" data-tint="b" href="drone-vision-tracking.html"><span class="dir">‹ Previous system</span><h3>Air-to-All-Around Vision Tracking</h3><div class="v grad">60 FPS</div></a>
+        <a class="nx reveal" style="--d:.08s" data-tint="d" href="smart-camera-person-tracker.html"><span class="dir">Next system ›</span><h3>Smart Camera Person Tracker</h3><div class="v grad">120 s</div></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-band">
+    <div class="wrap reveal">
+      <p class="eyebrow">Get in touch</p>
+      <h2 class="headline">Want this on<br>your sensors?</h2>
+      <p class="sub">Tell us your sensor, your targets and your limits. We will tell you how close this design is to what you need.</p>
+      <div class="ctas">
+        <a class="pill" href="../index.html#contact">Talk to our engineers</a>
+        <a class="more" href="../index.html#systems">See all systems</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wide">
+    <div class="fb"><img src="../assets/logo-empa.svg" alt="Empa Electronics"><span>Tiremo Vision · Edge AI on AMD adaptive SoCs</span></div>
+    <div>Figures measured on our boards or taken from post-route reports. Product names are trademarks of their respective owners.</div>
+  </div>
+</footer>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>
